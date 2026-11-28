@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>x’o</title>
+  <style>
+    :root {
+      font-family: system-ui, sans-serif;
+      color: #f5f5f5;
+      background: #07090d;
+      color-scheme: dark;
+      --accent: #5ae28c;
+      --muted: #b5b9b6;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    button, input { font: inherit; }
+    button { color: inherit; cursor: pointer; }
+    button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+    }
+    [hidden] { display: none !important; }
+
+    .stage {
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 24px 14px;
+      background: radial-gradient(ellipse at 50% 45%, #15231c, #07090d 66%);
+    }
+
+    .phone {
+      width: min(100%, 400px);
+      height: min(700px, calc(100vh - 48px));
+      height: min(700px, calc(100svh - 48px));
+      min-height: 340px;
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) auto;
+      overflow: hidden;
+      background: #121412;
+      border: 3px solid #303631;
+      border-radius: 46px;
+      box-shadow: 0 28px 90px #0009;
+    }
+
+    .screen {
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: #515a53 transparent;
+      padding: 24px 22px;
+      background: linear-gradient(155deg, #20382a 0%, #121412 55%);
+    }
+    h1 { margin: 0 0 18px; font-size: clamp(1.65rem, 7vw, 2.2rem); letter-spacing: -.055em; }
+    h1:focus { outline: 0; }
+    p { margin: 0; }
+
+    .playlist-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .playlist-card {
+      min-width: 0;
+      display: grid;
+      gap: 6px;
+      padding: 8px 8px 11px;
+      border: 1px solid #ffffff19;
+      border-radius: 10px;
+      background: #1c201d;
+      text-align: left;
+    }
+    .playlist-card:hover, .track:hover { background: #2b352e; }
+    .playlist-card strong, .playlist-card small { padding-inline: 3px; }
+    small, .muted { color: var(--muted); }
+
+    .cover {
+      display: block;
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 1;
+      border-radius: 6px;
+      background: var(--art);
+    }
+    .cover::after {
+      content: "";
+      position: absolute;
+      inset: 14% 19%;
+      border: 1px solid #fff7;
+      border-radius: 50%;
+      box-shadow: inset 0 0 22px #fff2, 0 0 20px #fff2;
+      transform: rotate(-27deg);
+    }
+    .night {
+      --art: url("lat6.png") center / cover no-repeat;
+    }
+    .dawn {
+      --art: url("outof.png") center / cover no-repeat;
+    }
+    .heart {
+      --art: url("lat3.png") center / cover no-repeat;
+    }
+    .orbit {
+      --art: url("less.png") center / cover no-repeat;
+    }
+
+    .back {
+      min-height: 40px;
+      margin-bottom: 14px;
+      padding: 6px 12px;
+      border: 1px solid #ffffff32;
+      border-radius: 30px;
+      background: #1b241e;
+    }
+    .playlist-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .playlist-header .cover { flex: 0 0 76px; aspect-ratio: 1; }
+    .playlist-header h1 { margin: 0 0 3px; font-size: 1.75rem; }
+
+    .tracks {
+      display: grid;
+      gap: 6px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .track {
+      width: 100%;
+      min-height: 54px;
+      display: grid;
+      grid-template-columns: 2ch minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 12px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      background: #ffffff08;
+      text-align: left;
+    }
+    .track[aria-current="true"] {
+      border-color: #5ae28c63;
+      color: var(--accent);
+    }
+
+    .player {
+      margin: 0 10px 10px;
+      padding: 10px 15px 12px;
+      border: 1px solid #ffffff19;
+      border-radius: 16px 16px 26px 26px;
+      background: #222e26;
+    }
+    .player-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .player-controls button {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      font-size: 1.15rem;
+    }
+    .player-controls .toggle {
+      background: var(--accent);
+      color: #122318;
+      font-weight: 800;
+    }
+    .player-controls button:disabled { opacity: .35; cursor: default; }
+    .player-controls .skip:hover:not(:disabled) { background: #ffffff14; }
+    .seek {
+      display: block;
+      width: 100%;
+      margin: 8px 0 0;
+      accent-color: var(--accent);
+    }
+    .error { margin-top: 6px; color: #ffc6bf; font-size: .83rem; }
+
+    @media (max-width: 480px) {
+      .stage { padding: 10px; }
+      .phone {
+        height: min(700px, calc(100vh - 20px));
+        height: min(700px, calc(100svh - 20px));
+        border-radius: 36px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <section class="phone" aria-label="x’o music player">
+      <div class="screen" id="screen">
+        <section id="library" aria-label="Playlists">
+          <div class="playlist-grid" id="playlistGrid"></div>
+        </section>
+
+        <section id="playlist" hidden>
+          <button class="back" id="back" type="button">← Playlists</button>
+          <div class="playlist-header">
+            <span id="playlistCover" class="cover" aria-hidden="true"></span>
+            <div>
+              <h1 id="playlistTitle" tabindex="-1"></h1>
+              <p id="playlistCount" class="muted"></p>
+            </div>
+          </div>
+          <ol class="tracks" id="tracks"></ol>
+        </section>
+      </div>
+
+      <footer class="player" id="player" hidden>
+        <div class="player-controls" role="group" aria-label="Playback controls">
+          <button class="skip" id="previous" type="button" aria-label="Previous song" disabled>⏮︎</button>
+          <button class="toggle" id="toggle" type="button" aria-label="Play">▶</button>
+          <button class="skip" id="next" type="button" aria-label="Next song" disabled>⏭︎</button>
+        </div>
+        <input class="seek" id="seek" type="range" min="0" max="1" step="any" value="0"
+               aria-label="Playback position" hidden disabled>
+        <p class="error" id="error" role="status"></p>
+        <audio id="audio" preload="metadata"></audio>
+      </footer>
+
+      <noscript>Enable JavaScript to open playlists and play songs.</noscript>
+    </section>
+  </main>
+
+  <script>
+    // Edit these entries to change the playlists, track names, or MP3 URLs.
+    const audioBase = "https://github.com/nks900/site/raw/refs/heads/main/";
+    const playlists = [
+      {
+        id: "after-hours", name: "Xtasy'Oxytocin", art: "night",
+        tracks: [
+          { title: "IWBWYFF", src: "https://github.com/nks900/x/raw/refs/heads/main/heyxf.mp3" },
+          { title: "Starry👁️", src: audioBase + "dawnstarry.mp3" }
+        ]
+      },
+      {
+        id: "first-light", name: "Valerie🌙", art: "dawn",
+        tracks: [
+          { title: "OBSsD", src: audioBase + "shameless.mp3" },
+          { title: "VICE", src: audioBase + "lostinthefire.mp3" }
+        ]
+      },
+      {
+        id: "heart-on-repeat", name: "Half Past 5", art: "heart",
+        tracks: [
+          { title: "Pretendence", src: audioBase + "outof.mp3" },
+          { title: "Wicked Games", src: audioBase + "wickedgames.mp3" }
+        ]
+      },
+      {
+        id: "deep-cuts", name: "🏠🎈", art: "orbit",
+        tracks: [
+          { title: "Aftermath", src: audioBase + "baptized-in-fear.mp3" },
+          { title: "PhantomRegret", src: audioBase + "hurtyou.mp3" },
+          { title: ">0", src: audioBase + "less.mp3" }
+        ]
+      }
+    ];
+
+    const screen = document.getElementById("screen");
+    const library = document.getElementById("library");
+    const playlistView = document.getElementById("playlist");
+    const playlistGrid = document.getElementById("playlistGrid");
+    const playlistTitle = document.getElementById("playlistTitle");
+    const playlistCount = document.getElementById("playlistCount");
+    const playlistCover = document.getElementById("playlistCover");
+    const trackList = document.getElementById("tracks");
+    const player = document.getElementById("player");
+    const audio = document.getElementById("audio");
+    const previous = document.getElementById("previous");
+    const toggle = document.getElementById("toggle");
+    const next = document.getElementById("next");
+    const seek = document.getElementById("seek");
+    const error = document.getElementById("error");
+
+    let viewedPlaylist;
+    let currentTrack;
+
+    function element(tag, text, className) {
+      const node = document.createElement(tag);
+      node.textContent = text;
+      if (className) node.className = className;
+      return node;
+    }
+
+    function updatePlayback() {
+      const playing = !audio.paused && !audio.ended;
+      toggle.textContent = playing ? "Ⅱ" : "▶";
+      toggle.setAttribute("aria-label", playing ? "Pause" : "Play");
+      previous.disabled = !currentTrack || currentTrack.index === 0;
+      next.disabled = !currentTrack || currentTrack.index === currentTrack.playlist.tracks.length - 1;
+
+      for (const [index, button] of [...trackList.querySelectorAll("button")].entries()) {
+        const selected = currentTrack?.playlist === viewedPlaylist && currentTrack?.index === index;
+        if (selected) {
+          button.setAttribute("aria-current", "true");
+        } else {
+          button.removeAttribute("aria-current");
+        }
+        button.lastElementChild.textContent = selected && playing ? "Ⅱ" : "▶";
+      }
+    }
+
+    async function playAudio() {
+      error.textContent = "";
+      const source = audio.src;
+
+      try {
+        await audio.play();
+      } catch (problem) {
+        if (problem.name !== "AbortError" && audio.src === source) {
+          showPlaybackError();
+        }
+      }
+    }
+
+    function showPlaybackError() {
+      error.textContent = "Couldn’t play this audio. Try again or choose another song.";
+      updatePlayback();
+    }
+
+    function togglePlayback() {
+      if (audio.paused || audio.ended) {
+        playAudio();
+      } else {
+        audio.pause();
+      }
+    }
+
+    function selectTrack(playlist, index) {
+      const track = playlist.tracks[index];
+
+      if (currentTrack?.playlist === playlist && currentTrack.index === index) {
+        togglePlayback();
+        return;
+      }
+
+      currentTrack = { playlist, index };
+      player.hidden = false;
+      seek.hidden = false;
+      seek.disabled = true;
+      seek.value = 0;
+      audio.src = track.src;
+      playAudio();
+      updatePlayback();
+    }
+
+    function skipTrack(offset) {
+      if (!currentTrack) return;
+
+      const { playlist, index } = currentTrack;
+      const target = index + offset;
+      if (target >= 0 && target < playlist.tracks.length) {
+        selectTrack(playlist, target);
+      }
+    }
+
+    function renderRoute(moveFocus = true) {
+      const previousPlaylist = viewedPlaylist;
+      viewedPlaylist = playlists.find((playlist) => "#" + playlist.id === window.location.hash);
+      library.hidden = Boolean(viewedPlaylist);
+      playlistView.hidden = !viewedPlaylist;
+      screen.scrollTop = 0;
+
+      if (!viewedPlaylist) {
+        if (moveFocus) {
+          const previousCard = document.getElementById("card-" + previousPlaylist?.id);
+          (previousCard || playlistGrid.firstElementChild).focus();
+        }
+        return;
+      }
+
+      const playlist = viewedPlaylist;
+      playlistTitle.textContent = playlist.name;
+      playlistCount.textContent = playlist.tracks.length + " songs";
+      playlistCover.className = "cover " + playlist.art;
+
+      trackList.replaceChildren(...playlist.tracks.map((track, index) => {
+        const row = element("li", "");
+        const button = element("button", "", "track");
+        const number = element("span", String(index + 1), "muted");
+        const indicator = element("span", "▶");
+        number.setAttribute("aria-hidden", "true");
+        indicator.setAttribute("aria-hidden", "true");
+        button.type = "button";
+        button.append(number, element("span", track.title), indicator);
+        button.addEventListener("click", () => selectTrack(playlist, index));
+        row.append(button);
+        return row;
+      }));
+
+      updatePlayback();
+      if (moveFocus) playlistTitle.focus();
+    }
+
+    for (const playlist of playlists) {
+      const button = element("button", "", "playlist-card");
+      const cover = element("span", "", "cover " + playlist.art);
+      cover.setAttribute("aria-hidden", "true");
+      button.id = "card-" + playlist.id;
+      button.type = "button";
+      button.append(cover, element("strong", playlist.name),
+                    element("small", playlist.tracks.length + " songs"));
+      button.addEventListener("click", () => {
+        window.location.hash = playlist.id;
+      });
+      playlistGrid.append(button);
+    }
+
+    document.getElementById("back").addEventListener("click", () => {
+      window.location.hash = "";
+    });
+    window.addEventListener("hashchange", () => renderRoute());
+    previous.addEventListener("click", () => skipTrack(-1));
+    toggle.addEventListener("click", togglePlayback);
+    next.addEventListener("click", () => skipTrack(1));
+    audio.addEventListener("play", updatePlayback);
+    audio.addEventListener("pause", updatePlayback);
+    audio.addEventListener("error", showPlaybackError);
+    audio.addEventListener("loadedmetadata", () => {
+      seek.disabled = !Number.isFinite(audio.duration) || audio.duration <= 0;
+      seek.max = seek.disabled ? 1 : audio.duration;
+    });
+    audio.addEventListener("timeupdate", () => {
+      seek.value = audio.currentTime;
+    });
+    seek.addEventListener("input", () => {
+      audio.currentTime = Number(seek.value);
+    });
+    audio.addEventListener("ended", () => {
+      updatePlayback();
+      skipTrack(1);
+    });
+
+    renderRoute(false);
+  </script>
+</body>
+</html>
