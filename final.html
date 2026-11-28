@@ -76,8 +76,8 @@
       text-align: left;
     }
     .playlist-card:hover, .track:hover { background: #2b352e; }
-    .playlist-card strong, .playlist-card small { padding-inline: 3px; }
-    small, .muted { color: var(--muted); }
+    .playlist-card strong { padding-inline: 3px; }
+    .muted { color: var(--muted); }
 
     .cover {
       display: block;
@@ -115,7 +115,7 @@
       margin-bottom: 22px;
     }
     .playlist-header .cover { flex: 0 0 76px; aspect-ratio: 1; }
-    .playlist-header h1 { margin: 0 0 3px; font-size: 1.75rem; }
+    .playlist-header h1 { margin: 0; font-size: 1.75rem; }
 
     .tracks {
       display: grid;
@@ -203,10 +203,7 @@
           <button class="back" id="back" type="button">← Playlists</button>
           <div class="playlist-header">
             <span id="playlistCover" class="cover" aria-hidden="true"></span>
-            <div>
-              <h1 id="playlistTitle" tabindex="-1"></h1>
-              <p id="playlistCount" class="muted"></p>
-            </div>
+            <h1 id="playlistTitle" tabindex="-1"></h1>
           </div>
           <ol class="tracks" id="tracks"></ol>
         </section>
@@ -242,7 +239,7 @@
       {
         id: "first-light", name: "Valerie🌙", art: "dawn",
         tracks: [
-          { title: "OBSsD", src: audioBase + "shameless.mp3" },
+          { title: "🌑", src: audioBase + "shameless.mp3" },
           { title: "VICE", src: audioBase + "lostinthefire.mp3" }
         ]
       },
@@ -268,7 +265,6 @@
     const playlistView = document.getElementById("playlist");
     const playlistGrid = document.getElementById("playlistGrid");
     const playlistTitle = document.getElementById("playlistTitle");
-    const playlistCount = document.getElementById("playlistCount");
     const playlistCover = document.getElementById("playlistCover");
     const trackList = document.getElementById("tracks");
     const player = document.getElementById("player");
@@ -378,7 +374,6 @@
 
       const playlist = viewedPlaylist;
       playlistTitle.textContent = playlist.name;
-      playlistCount.textContent = playlist.tracks.length + " songs";
       playlistCover.className = "cover " + playlist.art;
 
       trackList.replaceChildren(...playlist.tracks.map((track, index) => {
@@ -405,8 +400,7 @@
       cover.setAttribute("aria-hidden", "true");
       button.id = "card-" + playlist.id;
       button.type = "button";
-      button.append(cover, element("strong", playlist.name),
-                    element("small", playlist.tracks.length + " songs"));
+      button.append(cover, element("strong", playlist.name));
       button.addEventListener("click", () => {
         window.location.hash = playlist.id;
       });
