@@ -36,11 +36,10 @@
 
     .phone {
       width: min(100%, 400px);
-      height: min(700px, calc(100vh - 48px));
-      height: min(700px, calc(100svh - 48px));
-      min-height: 340px;
+      min-height: clamp(340px, calc(100vh - 48px), 700px);
+      min-height: clamp(340px, calc(100svh - 48px), 700px);
       display: grid;
-      grid-template-rows: minmax(0, 1fr) auto;
+      grid-template-rows: minmax(min-content, 1fr) auto;
       overflow: hidden;
       background: #121412;
       border: 3px solid #303631;
@@ -49,10 +48,6 @@
     }
 
     .screen {
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      scrollbar-width: thin;
-      scrollbar-color: #515a53 transparent;
       padding: 24px 22px;
       background: linear-gradient(155deg, #20382a 0%, #121412 55%);
     }
@@ -184,8 +179,8 @@
     @media (max-width: 480px) {
       .stage { padding: 10px; }
       .phone {
-        height: min(700px, calc(100vh - 20px));
-        height: min(700px, calc(100svh - 20px));
+        min-height: clamp(340px, calc(100vh - 20px), 700px);
+        min-height: clamp(340px, calc(100svh - 20px), 700px);
         border-radius: 36px;
       }
     }
@@ -194,7 +189,7 @@
 <body>
   <main class="stage">
     <section class="phone" aria-label="x’o music player">
-      <div class="screen" id="screen">
+      <div class="screen">
         <section id="library" aria-label="Playlists">
           <div class="playlist-grid" id="playlistGrid"></div>
         </section>
@@ -239,15 +234,20 @@
       {
         id: "first-light", name: "Valerie🌙", art: "dawn",
         tracks: [
-          { title: "🌑", src: audioBase + "shameless.mp3" },
-          { title: "VICE", src: audioBase + "lostinthefire.mp3" }
+          { title: "🌕", src: audioBase + "shameless.mp3" },
+          { title: "♾️", src: audioBase + "asyouare.mp3" },
+          { title: "vice", src: audioBase + "lostinthefire.mp3" }
+          
         ]
       },
       {
-        id: "heart-on-repeat", name: "Half Past 5", art: "heart",
+        id: "heart-on-repeat", name: "5:30", art: "heart",
         tracks: [
           { title: "Pretendence", src: audioBase + "outof.mp3" },
-          { title: "Wicked Games", src: audioBase + "wickedgames.mp3" }
+          { title: "Wicked Games", src: audioBase + "wickedgames.mp3" },
+          { title: "5:30", src: audioBase + "hills.mp3" },
+          { title: "Dawn", src: audioBase + "dawn.mp3" },
+          { title: "🧪", src: audioBase + "prof.mp3" }
         ]
       },
       {
@@ -260,7 +260,6 @@
       }
     ];
 
-    const screen = document.getElementById("screen");
     const library = document.getElementById("library");
     const playlistView = document.getElementById("playlist");
     const playlistGrid = document.getElementById("playlistGrid");
@@ -362,7 +361,6 @@
       viewedPlaylist = playlists.find((playlist) => "#" + playlist.id === window.location.hash);
       library.hidden = Boolean(viewedPlaylist);
       playlistView.hidden = !viewedPlaylist;
-      screen.scrollTop = 0;
 
       if (!viewedPlaylist) {
         if (moveFocus) {
